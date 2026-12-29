@@ -634,8 +634,8 @@ costs one substitution.
 
 ## The ledger
 
-Stage 1 ends by writing `$LEDGER` (`$RUN_DIR/pr-${PR}.json`). Everything downstream is
-measured against it, and Stage 5 cannot finish while any entry is `open`.
+Use the Stage 1 command in `SKILL.md` to save `$LEDGER` (`$RUN_DIR/pr-${PR}.json`) in a full run.
+Stage 5 cannot finish while any entry is `open`.
 A `--read-only` run holds the ledger in the session and writes no ledger file.
 
 **Creating the ledger and re-fetching into it are different writes.** Stage 5 re-runs

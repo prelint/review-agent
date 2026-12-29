@@ -265,6 +265,10 @@ reaches a subagent, which is the defence that actually matters.
 "Stage 5 cannot finish while any entry is `open`" holds for **one sequential run
 against one PR**.
 
+Use a quoted Bash here-document for ledger writes. In `claude -p`, the Write tool can refuse paths under `.git` (#64).
+A redirect keeps the files inside the directory that the scripts allow.
+The quotes prevent Bash from expanding reviewer text.
+
 The ledger is per-run state under `.git/review-agent/`, which git never tracks, local to
 the process. Two agents on the same PR each build their own from their own Stage 1 fetch:
 

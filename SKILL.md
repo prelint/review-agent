@@ -13,7 +13,8 @@ here runs through `gh --jq`, which is built in. Do not read files outside this
 directory and the repository under review.
 
 **Search with Grep and Glob, read with Read.** Shell out only for `git`, `gh`,
-`python3`, and the self-update step below. Run `python3` only on the scripts this
+`python3`, the self-update step, and the Stage 1 ledger command.
+Run `python3` only on the scripts this
 skill ships in `scripts/`, and invoke each one as
 `python3 ${CLAUDE_SKILL_DIR}/scripts/<name>.py`, with the directory written out, so
 the command matches the `allowed-tools` rule above. `${CLAUDE_SKILL_DIR}` is the
@@ -223,13 +224,20 @@ The short version, because getting it wrong is how the last one failed:
   classifying. Do not skip them — they are the only record that survives a run.
   A `--read-only` run has no previous ledger to rebuild.
 
-Stage 1 ends by writing the **ledger** to `$LEDGER`: one entry per open item, in the
-schema `reference/intake.md` defines. That file owns the field list; a second copy here
-would drift from it. **Status lives on a claim, never on the item** —
-one comment carrying fourteen numbered points is fourteen claims with fourteen statuses,
-and an item closes when every one of them does. Everything downstream is measured
-against this file.
-A `--read-only` run holds the ledger in the session and writes no ledger file.
+Build the **ledger** with one entry per open item in the schema from `reference/intake.md`.
+**Status belongs to each claim.** An item closes when all its claims close.
+
+In a full run, use Bash for every ledger write, including updates in later stages.
+Replace the placeholder with the complete ledger. Keep the delimiter in single quotes.
+
+```bash
+cat > "$LEDGER" <<'LEDGER_JSON' &&
+<complete ledger JSON>
+LEDGER_JSON
+python3 $SKILL_DIR/scripts/ledger-counts.py open "$LEDGER"
+```
+
+If either command fails, report the error and stop the run.
 
 The ledger's second array, `findings`, is ours. Stage 1 writes it empty, Stage 3 fills
 it, Stage 4 and Stage 5 close it. Our findings get a status for the same reason
