@@ -227,17 +227,17 @@ The short version, because getting it wrong is how the last one failed:
 Build the **ledger** with one entry per open item in the schema from `reference/intake.md`.
 **Status belongs to each claim.** An item closes when all its claims close.
 
-In a full run, use Bash for every ledger write, including updates in later stages.
-Replace the placeholder with the complete ledger. Keep the delimiter in single quotes.
+In a full run, use this command for every ledger save. It prints the open count.
+
+1. Replace the placeholder with the complete ledger on one line.
+2. Encode each apostrophe in JSON strings as `'\''`.
+3. Keep the single quotes around the JSON argument.
 
 ```bash
-cat > "$LEDGER" <<'LEDGER_JSON' &&
-<complete ledger JSON>
-LEDGER_JSON
-python3 $SKILL_DIR/scripts/ledger-counts.py open "$LEDGER"
+python3 ${CLAUDE_SKILL_DIR}/scripts/ledger-counts.py save "$LEDGER" '<complete ledger JSON>'
 ```
 
-If either command fails, report the error and stop the run.
+If the command fails, report the error and stop the run.
 
 The ledger's second array, `findings`, is ours. Stage 1 writes it empty, Stage 3 fills
 it, Stage 4 and Stage 5 close it. Our findings get a status for the same reason

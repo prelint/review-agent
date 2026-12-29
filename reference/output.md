@@ -270,10 +270,10 @@ has blocked every clean head:
 ```bash
 LEDGER_UNREADABLE=
 
-OPEN_CLAIMS=$(python3 $SKILL_DIR/scripts/ledger-counts.py open "$LEDGER") \
+OPEN_CLAIMS=$(python3 ${CLAUDE_SKILL_DIR}/scripts/ledger-counts.py open "$LEDGER") \
   || LEDGER_UNREADABLE=1
 
-BLOCKERS=$(python3 $SKILL_DIR/scripts/ledger-counts.py blockers "$LEDGER") \
+BLOCKERS=$(python3 ${CLAUDE_SKILL_DIR}/scripts/ledger-counts.py blockers "$LEDGER") \
   || LEDGER_UNREADABLE=1
 
 if [ -n "$LEDGER_UNREADABLE" ]; then

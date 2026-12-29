@@ -634,7 +634,8 @@ costs one substitution.
 
 ## The ledger
 
-Use the Stage 1 command in `SKILL.md` to save `$LEDGER` (`$RUN_DIR/pr-${PR}.json`) in a full run.
+In a full run, use `ledger-counts.py save` as Stage 1 of `SKILL.md` shows.
+The script reads one JSON argument and replaces `$LEDGER` (`$RUN_DIR/pr-${PR}.json`).
 Stage 5 cannot finish while any entry is `open`.
 A `--read-only` run holds the ledger in the session and writes no ledger file.
 

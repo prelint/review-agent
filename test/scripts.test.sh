@@ -101,18 +101,24 @@ check "deleted-root thread is not a mismatch" "0" "$?"
 # Run the Stage 1 command with reviewer text and a later status change.
 save_ledger() {
   local command
-  command=$(sed -n '/^cat > "\$LEDGER" <<.*LEDGER_JSON/,/^python3 .*ledger-counts.py open/p' "$ROOT/SKILL.md" |
-    sed '/^<complete ledger JSON>$/c\{"items":[{"claims":[{"status":"open"}]}],"body":"$(pwd) `pwd` $HOME"}' |
+  command=$(sed -n '/^python3 .*ledger-counts.py save /p' "$ROOT/SKILL.md" |
+    sed 's|<complete ledger JSON>|{"items":[{"claims":[{"status":"open"}]}],"findings":[],"body":"itAPOSTROPHEs $(pwd) `pwd` $HOME"}|' |
+    sed "s/APOSTROPHE/'\\\\''/" |
     sed "s/\"open\"/\"$1\"/")
-  in_repo env LEDGER="$2" SKILL_DIR="$ROOT" bash -c "$command"
+  in_repo env LEDGER="$2" CLAUDE_SKILL_DIR="$ROOT" bash -c "$command"
 }
 ledger="$RA/pr-64.json"
 check "Stage 1 counts the saved claim" 1 "$(save_ledger open "$ledger")"
-check "Bash preserves reviewer text" '$(pwd) `pwd` $HOME' \
+check "Bash preserves reviewer text" "it's "'$(pwd) `pwd` $HOME' \
   "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["body"])' "$ledger")"
 check "later stages replace the ledger" 0 "$(save_ledger fixed "$ledger")"
 save_ledger open "$RA/missing/pr-64.json" >/dev/null 2>&1
 check "a failed ledger write stops the command" 1 "$?"
+save_ledger open "$TMP/pr-64.json" >/dev/null 2>&1
+check "save refuses an outside path" 1 "$?"
+in_repo python3 "$SCRIPTS/ledger-counts.py" save "$ledger" '{}' 2>/dev/null
+check "save rejects incomplete input" 1 "$?"
+check "a failed save preserves the ledger" 0 "$(in_repo python3 "$SCRIPTS/ledger-counts.py" open "$ledger")"
 check "run files stay outside the working tree" "" "$(in_repo git status --porcelain)"
 
 

@@ -11,9 +11,11 @@ a file read. A pipe or a terminal passes.
 """
 
 import os
+import re
 import stat
 import subprocess
 import sys
+import tempfile
 
 
 def _me() -> str:
@@ -45,6 +47,21 @@ def _check(path: str) -> str:
 
 def open_contained(path: str):
     return open(_check(path), encoding="utf-8")
+
+
+def save_ledger(path: str, data: str):
+    name = os.path.basename(path)
+    root = _run_root()
+    if not re.fullmatch(r"pr-[0-9]+[.]json", name) or _check(path) != os.path.join(root, name):
+        sys.exit(f"{_me()}: expected RUN_DIR/pr-N.json")
+    tmp = tempfile.NamedTemporaryFile(dir=root, delete=False)
+    try:
+        with tmp:
+            tmp.write(data.encode("utf-8"))
+        os.replace(tmp.name, os.path.join(root, name))
+    except OSError:
+        os.unlink(tmp.name)
+        raise
 
 
 def _stdin_path():
